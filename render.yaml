@@ -1,0 +1,52 @@
+# Blueprint Render : API Node + Socket.IO, PostgreSQL et Redis managés.
+# Le frontend est déployé séparément sur Vercel (voir README.md).
+services:
+  - type: web
+    name: koro-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    # Les migrations sont idempotentes et verrouillées : sûres à chaque déploiement
+    preDeployCommand: npm run migrate
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: koro-db
+          property: connectionString
+      - key: DB_SSL
+        value: "false"
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: koro-redis
+          property: connectionString
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: SOCKET_REDIS_ADAPTER
+        value: "true"
+      # À renseigner : URL du frontend Vercel et URL publique de cette API
+      - key: CORS_ORIGIN
+        sync: false
+      - key: PUBLIC_URL
+        sync: false
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
+    # Disque persistant pour les uploads locaux (voir README : stockage objet recommandé à terme)
+    disk:
+      name: koro-uploads
+      mountPath: /var/data
+      sizeGB: 10
+
+  - type: keyvalue
+    name: koro-redis
+    ipAllowList: []
+    maxmemoryPolicy: allkeys-lru
+
+databases:
+  - name: koro-db
+    databaseName: koro
+    postgresMajorVersion: "16"
