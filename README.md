@@ -215,3 +215,5 @@ location / {
 - **Vidéo adaptative** : le schéma prévoit plusieurs variantes par vidéo (`sources` : 360p, 540p, 720p) et le client choisit selon le réseau. Le transcodage n'est pas inclus : ajoutez un worker FFmpeg ou un service vidéo (Mux, Cloudflare Stream) qui remplit `sources`.
 - **Secrets** : `JWT_ACCESS_SECRET` d'au moins 32 caractères, aléatoire, propre à chaque environnement. Aucun secret n'est versionné, et `.env` est ignoré par Git.
 - **Hors périmètre du MVP** : paiement en ligne, notifications push et modération automatique.
+#   K O R O  
+ 
